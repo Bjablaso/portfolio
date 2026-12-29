@@ -1,19 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import {fileURLToPath, URL}  from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
-
 
 // https://vite.dev/config/
 export default defineConfig({
-    resolve: {
-        alias: {
-            '@': fileURLToPath(new URL('./src', import.meta.url)),
-        },
-    },
-    plugins: [
-        react(),
-        tailwindcss()
-
-    ],
+  base: './', // works from any folder
+  plugins: [react()],
+  build: { chunkSizeWarningLimit: 1000 }, // three.js, loaded after the page is readable
 })

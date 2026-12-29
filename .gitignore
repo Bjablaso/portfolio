@@ -29,3 +29,5 @@ public/workstation.glb
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+.npm
+.ssr

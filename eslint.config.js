@@ -20,4 +20,13 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // three.js objects are mutable by design; copying them every frame is the slow path
+    files: ['src/scene/**'],
+    rules: { 'react-hooks/immutability': 'off' },
+  },
+  {
+    files: ['src/App.tsx', 'src/os/apps.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])
