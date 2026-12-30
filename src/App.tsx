@@ -94,7 +94,7 @@ export function App() {
   };
 
   const live = scene === 'live';
-  const sit = useCallback((app = 'projects') => {
+  const sit = useCallback((app = 'finder') => {
     back.current = document.activeElement as HTMLElement;
     setSeated(true);
     void import('./os/Desktop');

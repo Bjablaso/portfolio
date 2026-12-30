@@ -24,8 +24,9 @@ npm run dev
 | `src/scene/Scene.tsx` | The desk, lights and camera rig |
 | `src/scene/paint.ts` | The whiteboard drawing and the sleeping monitor |
 | `src/os/useWindows.ts` | Window manager reducer. The array is the stack; last is in front |
-| `src/os/apps.tsx` | The apps on the desktop |
-| `src/os/battle.ts` | SiliconVSim's battle rules, ported from Java |
+| `src/os/apps.tsx` | The app list. Add an entry here (and its id in `useWindows.ts`) and it shows up in the dock, Finder and search |
+| `src/os/Finder.tsx`, `Story.tsx`, `VSim.tsx` | The bigger apps. My story’s stops are in `content.ts` |
+| `src/os/battle.ts` | A browser rewrite of SiliconVSim's battle, from the Java rules |
 
 ## Making the model small
 

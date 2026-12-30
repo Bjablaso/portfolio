@@ -1,6 +1,6 @@
 import { useReducer } from 'react';
 
-export type AppId = 'projects' | 'browser' | 'vsim' | 'terminal' | 'about' | 'trash';
+export type AppId = 'finder' | 'browser' | 'vsim' | 'terminal' | 'about' | 'trash';
 export interface Win { id: AppId; x: number; y: number; hidden: boolean; max: boolean; arg?: string }
 
 // The array is the stack: the last window is in front, as in the first version's Map.

@@ -1,4 +1,5 @@
-// The battle rules from SiliconVSim (Battle.java and RunSimulation.java), ported line for line:
+// A browser rewrite of the fourth-quarter battle in SiliconVSim (Battle.java, RunSimulation.java).
+// It does not run the Java, and leaves out the other three quarters. The rules kept:
 // net income is attack, revenue is health, one swing in ten misses, and the winner
 // takes 100 XP, $5,000 and 10 points of market share.
 
