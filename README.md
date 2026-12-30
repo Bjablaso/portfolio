@@ -1,191 +1,39 @@
-# Personal Portfolio
+# Personal portfolio
 
-> This portfolio demonstrates my understanding of React.js and my
-> familiarity with Three.js through the development of an interactive 3D
-> web application. The project showcases core React concepts such as
-> component composition, state management, hooks (`useState`,
-> `useEffect`, `useRef`, and custom hooks), reusable components,
-> responsive layouts, and modern frontend development practices while
-> integrating real-time 3D rendering using React Three Fiber.
+A 3D desk you can walk around, with a working desktop inside the monitor. React, TypeScript, Three.js and React Three Fiber.
 
-## Introduction
+- **Scroll** moves one camera from object to object. Each object is a section of the page.
+- **Sit at my desk** opens a small desktop: Finder, browser, terminal, search (Ctrl/Cmd+K), and a playable port of [SiliconVSim](https://github.com/Bjablaso/Bjablason_SiliconVSim).
+- **The words never wait for the 3D.** The build prerenders the page to HTML, a still image holds the desk's place, and the scene loads when the browser is idle. Without WebGL the still image simply stays.
 
-This portfolio is designed as an interactive virtual workstation rather
-than a traditional scrolling website. Upon entering the application,
-visitors are placed inside a fully modeled 3D workspace where they can
-explore my portfolio through natural interactions with the environment.
+## Run it
 
-The experience begins with an animated camera sequence that introduces
-the workstation before transitioning into an interactive scene. Users
-can freely inspect the workspace, hover over objects, and focus on the
-computer monitor to access the desktop interface. The monitor functions
-as the primary navigation system, presenting an Apple-inspired desktop
-environment where applications can be opened to explore different
-sections of the portfolio.
-
-Through this interface, visitors can learn about my background, view
-software engineering projects, review technical skills, browse
-certifications and education, and access my resume and contact
-information. By combining traditional web development with real-time 3D
-graphics, the portfolio aims to create an engaging and memorable
-experience while demonstrating modern frontend engineering techniques.
-
-------------------------------------------------------------------------
-
-# Architecture
-
-## High-Level Architecture
-
-``` text
-Personal Portfolio
-│
-├── 3D Workstation Layer
-│   ├── React Three Fiber
-│   ├── Three.js Scene
-│   ├── Camera Controller
-│   ├── Lighting
-│   ├── GLTF Workstation Model
-│   └── HTML Monitor Overlay
-│
-├── Desktop Environment
-│   ├── Menu Bar
-│   ├── Desktop
-│   ├── Dock
-│   └── Window Manager
-│
-├── Simulated Operating System
-│   ├── Application Registry
-│   ├── Window Stack
-│   ├── Tab Manager
-│   ├── Active Application Manager
-│   └── Reducer
-│
-└── React State Layer
-    ├── Context
-    ├── useReducer
-    ├── Custom Hooks
-    └── TypeScript Interfaces
+```bash
+npm install
+npm run dev
 ```
 
-## Component Hierarchy
+`npm run build` type-checks, bundles and prerenders into `dist/`.
 
-``` text
-<App>
-│
-├── Canvas
-│   ├── Workstation
-│   ├── Camera
-│   ├── Lighting
-│   └── Monitor
-│       └── Html
-│           └── Desktop
-│
-└── WindowControlContextProvider
-    ├── MenuBar
-    ├── Dock
-    ├── Desktop Icons
-    └── Window Manager
-        ├── Finder
-        ├── Chrome
-        ├── Preview
-        └── Future Applications
+## Where things are
+
+| File | What it does |
+| --- | --- |
+| `src/content.ts` | All the text and links. Add your email and résumé here |
+| `src/scene/stops.ts` | Camera position, framing and room colour for each section |
+| `src/scene/Scene.tsx` | The desk, lights and camera rig |
+| `src/scene/paint.ts` | The whiteboard drawing and the sleeping monitor |
+| `src/os/useWindows.ts` | Window manager reducer. The array is the stack; last is in front |
+| `src/os/apps.tsx` | The apps on the desktop |
+| `src/os/battle.ts` | SiliconVSim's battle rules, ported from Java |
+
+## Making the model small
+
+The Blender export was 149.3 MB with 2.7 million triangles, 1.49 million of them in the speaker. `scripts/optimize-model.mjs` gives each object a triangle budget, rebuilds normals on hard-edged parts, converts textures to 512px WebP and compresses the result to 1.3 MB. After changing the model:
+
+```bash
+npm install --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp
+node scripts/optimize-model.mjs workstation.glb public/models/desk.glb
 ```
 
-## State Management
-
-``` text
-WindowControlContextProvider
-│
-├── runningApplication[]
-├── openAppWindow : Map<string, WindowState>
-├── dispatch()
-│
-├── openApplication()
-├── closeWindow()
-├── moveWindowToFront()
-├── openNewTab()
-├── deleteTab()
-├── switchTab()
-└── getActiveContext()
-```
-
-## Window Stack
-
-The application uses a JavaScript `Map` as a stack. The last inserted
-window represents the foreground window.
-
-``` text
-Bottom
-
-Finder
-Chrome
-Resume
-Portfolio
-
-Top (Foreground)
-```
-
-Selecting a background window removes it from the map and reinserts it
-at the end, bringing it to the front without manually tracking
-`z-index`.
-
-## Window Creation Flow
-
-``` text
-User
- │
- ▼
-Application Click
- │
- ▼
-canCreateWindow()
- │
- ▼
-openApplication()
- │
- ▼
-dispatch(CREATE_WINDOW)
- │
- ▼
-Reducer
- │
- ▼
-Create WindowState
- │
- ▼
-Push Window onto Stack
- │
- ▼
-React Re-render
-```
-
-## Finder
-
-Finder acts as the application launcher.
-
-``` text
-Finder
-│
-├── Applications
-├── Documents
-├── Downloads
-└── Other Locations
-
-Applications
-│
-├── Build SystemApplication list
-├── Filter hidden apps
-├── Display icons
-└── Double-click to launch
-```
-
-## Technologies
-
--   React
--   TypeScript
--   React Three Fiber
--   Three.js
--   Tailwind CSS
--   Context API
--   useReducer
--   Vite
+If the first view changes, re-render the still image with `scripts/poster.mjs`.
