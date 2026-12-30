@@ -1,38 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { ABOUT, JOB, LANGUAGES, LINKS, PROJECTS, SCHOOL, TOOLS } from '../content';
-import { calm } from '../rig';
-import { battle, ROSTER } from './battle';
-import type { Turn } from './battle';
+import chrome from '../assets/chrome.svg';
+import finder from '../assets/finder.svg';
+import story from '../assets/story.webp';
+import { ABOUT, LANGUAGES, LINKS, PROJECTS, TOOLS } from '../content';
+import { Finder } from './Finder';
+import { Story } from './Story';
+import { VSim } from './VSim';
 import type { AppId } from './useWindows';
 
 export type Open = (id: AppId, arg?: string) => void;
-interface AppProps { open: Open; leave: () => void; arg?: string }
-
-function Finder({ open }: AppProps) {
-  const [at, setAt] = useState<'Projects' | 'Experience' | 'Education'>('Projects');
-  return (
-    <div className="finder">
-      <nav aria-label="Folders">
-        {(['Projects', 'Experience', 'Education'] as const).map((f) => (
-          <button key={f} aria-current={at === f || undefined} onClick={() => setAt(f)}>{f}</button>
-        ))}
-      </nav>
-      <div className="files">
-        {at === 'Projects' && PROJECTS.map((p) => (
-          <button key={p.id} className="file" onClick={() => open('browser', p.id)}>
-            <b>{p.title}</b><span>{p.line}</span><em>{p.tags.join(', ')}</em>
-          </button>
-        ))}
-        {at === 'Experience' && (
-          <div className="text"><h3>{JOB.company}</h3><p>{JOB.role}<br />{JOB.dates}</p><ul>{JOB.did.map((x) => <li key={x}>{x}</li>)}</ul></div>
-        )}
-        {at === 'Education' && (
-          <div className="text"><h3>{SCHOOL.name}</h3><p>{SCHOOL.degree}<br />{SCHOOL.faculty}<br />{SCHOOL.date}</p></div>
-        )}
-      </div>
-    </div>
-  );
-}
+export interface AppProps { open: Open; leave: () => void; arg?: string; recent: AppId[] }
 
 function Browser({ open, arg }: AppProps) {
   const p = PROJECTS.find((x) => x.id === arg) ?? PROJECTS[0];
@@ -44,9 +21,11 @@ function Browser({ open, arg }: AppProps) {
         ))}
       </div>
       <p className="url">{p.url ? p.url.replace('https://', '') : 'No public repository yet'}</p>
-      <div className="text">
+      <div className="hero" style={{ background: p.color }}>
         <h3>{p.title}</h3>
         <p className="lead">{p.line}</p>
+      </div>
+      <div className="text">
         <ul>{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
         <p>{p.tags.join(', ')}</p>
         <p className="row">
@@ -54,55 +33,6 @@ function Browser({ open, arg }: AppProps) {
           {p.url && <a className="btn line" href={p.url} target="_blank" rel="noreferrer">Open on GitHub</a>}
         </p>
       </div>
-    </div>
-  );
-}
-
-function VSim() {
-  const [pick, setPick] = useState<[number, number]>([0, 1]);
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [shown, setShown] = useState(0);
-  const end = useRef<HTMLLIElement>(null);
-  const [one, two] = [ROSTER[pick[0]], ROSTER[pick[1]]];
-  const now = turns[shown - 1];
-  const busy = shown < turns.length;
-
-  useEffect(() => {
-    if (!busy) return;
-    const t = setTimeout(() => setShown((n) => n + 1), calm() ? 0 : 480);
-    return () => clearTimeout(t);
-  }, [busy, shown]);
-  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [shown]);
-
-  const choose = (side: 0 | 1, i: number) => {
-    const next: [number, number] = [...pick];
-    if (next[side ? 0 : 1] === i) next[side ? 0 : 1] = pick[side]; // picked the rival: swap
-    next[side] = i;
-    setPick(next); setTurns([]); setShown(0);
-  };
-  const side = (s: typeof one, n: 0 | 1, left: number) => (
-    <div className="fighter">
-      <label htmlFor={`pick-${n}`}>{n ? 'Google’s side' : 'Apple’s side'}</label>
-      <select id={`pick-${n}`} value={pick[n]} disabled={busy} onChange={(e) => choose(n, +e.target.value)}>
-        {ROSTER.map((r, i) => <option key={r.name} value={i}>{r.name}</option>)}
-      </select>
-      <div className="health"><i style={{ width: `${Math.min(100, Math.max(0, (left / s.revenue) * 100))}%` }} /></div>
-      <p>Revenue ${Math.max(0, left).toLocaleString('en-US')}<br />Hits for ${s.attack.toLocaleString('en-US')}<br />{s.type}, {s.share}% share</p>
-    </div>
-  );
-  return (
-    <div className="vsim">
-      <div className="ring">{side(one, 0, now?.a ?? one.revenue)}{side(two, 1, now?.b ?? two.revenue)}</div>
-      <p className="row">
-        <button className="btn" disabled={busy} onClick={() => { setTurns(battle(one, two)); setShown(1); }}>
-          {busy ? 'Battling…' : turns.length ? 'Battle again' : 'Start the battle'}
-        </button>
-        <span>Revenue is health. Net income is attack.</span>
-      </p>
-      <ol aria-live="polite">
-        {turns.slice(0, shown).map((t, i) => <li key={i} ref={i === shown - 1 ? end : undefined} className={t.end ? 'won' : ''}>{t.text}</li>)}
-        {!turns.length && <li>Fourth quarter: competitive battles. The rules come straight from my Java version.</li>}
-      </ol>
     </div>
   );
 }
@@ -155,16 +85,8 @@ function Terminal({ open, leave }: AppProps) {
   );
 }
 
-const About = () => (
-  <div className="text">
-    <h3>Hello, I’m Brandon</h3>
-    {ABOUT.map((p) => <p key={p}>{p}</p>)}
-    <ul>{LINKS.map((l) => <li key={l.name}><a href={l.url} target="_blank" rel="noreferrer">{l.name}</a></li>)}</ul>
-  </div>
-);
-
 const Trash = () => (
-  <div className="text">
+  <div className="trash">
     <h3>Things I threw out of this site</h3>
     <table><tbody>
       {[['workstation.glb', '149.3 MB'], ['Triangles in the speaker', '1,479,542'], ['Triangles in the mouse', '527,665'], ['Triangles in this very bin', '192,880'], ['Click to open screen', '1']].map(([a, b]) => (
@@ -174,11 +96,29 @@ const Trash = () => (
   </div>
 );
 
-export const APPS: Record<AppId, { title: string; size: [number, number]; view: (p: AppProps) => React.ReactNode }> = {
-  projects: { title: 'Projects', size: [720, 440], view: (p) => <Finder {...p} /> },
-  browser: { title: 'Browser', size: [740, 470], view: (p) => <Browser {...p} /> },
-  vsim: { title: 'SiliconVSim', size: [660, 500], view: () => <VSim /> },
-  terminal: { title: 'Terminal', size: [620, 380], view: (p) => <Terminal {...p} /> },
-  about: { title: 'My story', size: [520, 400], view: () => <About /> },
-  trash: { title: 'Trash', size: [480, 340], view: () => <Trash /> },
+const tile = (fill: string, path: React.ReactNode) => (
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill={fill} />{path}</svg>
+);
+const pen = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+interface App { title: string; kind: string; size: [number, number]; icon: React.ReactNode; view: (p: AppProps) => React.ReactNode }
+
+// To add an app: put its id in AppId (useWindows.ts) and one entry here.
+// The dock, Finder and search all read this list.
+export const APPS: Record<AppId, App> = {
+  finder: { title: 'Finder', kind: 'System', size: [760, 470], icon: <img src={finder} alt="" />, view: (p) => <Finder {...p} /> },
+  browser: { title: 'Browser', kind: 'Projects', size: [740, 530], icon: <img src={chrome} alt="" className="round" />, view: (p) => <Browser {...p} /> },
+  vsim: {
+    title: 'SiliconVSim', kind: 'Game', size: [700, 520], view: () => <VSim />,
+    icon: tile('#c9401f', <><path d="M10 38V23h11v15z" fill="#fff" /><path d="M27 38V10h11v28z" fill="#f6cf5b" /></>),
+  },
+  terminal: {
+    title: 'Terminal', kind: 'Developer', size: [620, 380], view: (p) => <Terminal {...p} />,
+    icon: tile('#474353', <path d="M12 16l8 7-8 7M24 32h12" stroke="#fff" strokeWidth="3.4" {...pen} />),
+  },
+  about: { title: 'My story', kind: 'Story', size: [700, 470], icon: <img src={story} alt="" className="white" />, view: () => <Story /> },
+  trash: {
+    title: 'Trash', kind: 'System', size: [480, 360], view: () => <Trash />,
+    icon: tile('#d9dbe2', <path d="M14 16h20l-2.5 21h-15zM12 12h24M21 21v11M27 21v11" stroke="#3b3d47" strokeWidth="2.8" {...pen} />),
+  },
 };

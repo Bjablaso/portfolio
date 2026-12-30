@@ -25,6 +25,7 @@ export interface Project {
   line: string;
   points: string[];
   tags: string[];
+  color: string; // the project's page in the browser app
   url?: string;
   play?: boolean;
 }
@@ -39,6 +40,7 @@ export const PROJECTS: Project[] = [
       'Observer pushes market events to each company; Builder and Decorator handle setup and battle advantages',
       '25 JUnit tests, with JaCoCo, Checkstyle and SpotBugs in the build',
     ],
+    color: '#f0895f',
     tags: ['Java', 'JUnit', 'Gradle', 'Design patterns'],
     url: 'https://github.com/Bjablaso/Bjablason_SiliconVSim',
     play: true,
@@ -52,6 +54,7 @@ export const PROJECTS: Project[] = [
       'Window manager built on a reducer: focus, drag, resize, minimise, search',
       'Model cut from 149 MB to 1.3 MB with a repeatable script',
     ],
+    color: '#f6cf5b',
     tags: ['React', 'TypeScript', 'Three.js', 'React Three Fiber'],
     url: 'https://github.com/Bjablaso/portfolio',
   },
@@ -60,8 +63,19 @@ export const PROJECTS: Project[] = [
     title: 'Logistics Management System',
     line: 'Inventory tracking for small businesses.',
     points: ['One shared codebase with Kotlin Multiplatform'],
+    color: '#7cc3c4',
     tags: ['Kotlin Multiplatform'],
   },
+];
+
+// The road trip in the My story app. Add a stop and the road makes room for it.
+export const STORY = [
+  { art: 'wave', color: '#f6cf5b', title: 'Hi, I’m Brandon', text: 'I like solving problems and writing clean, efficient code. Come along, it’s a short drive.' },
+  { art: 'desert', color: '#f0895f', title: 'Arizona State', text: 'I studied software engineering at the Ira A. Fulton Schools of Engineering, working in Java, Python, SQL and C.' },
+  { art: 'code', color: '#eca7b3', title: 'My first internship', text: 'From February to August 2025 I built web apps in JavaScript and connected them to REST APIs at Global Career Accelerator.' },
+  { art: 'cap', color: '#bba8dc', title: 'Graduation day', text: 'May 2026: Bachelor of Science in Software Engineering. Now I’m working on my Java certification.' },
+  { art: 'desk', color: '#7cc3c4', title: 'I built a desk', text: 'Then I put it on the internet, made it 99% lighter, and let you sit at it.' },
+  { art: 'road', color: '#86a9dd', title: 'Next stop: your team?', text: 'I’m looking for a place to keep learning and build things people use.', links: true },
 ];
 
 export const LANGUAGES = ['Java', 'JavaScript', 'TypeScript', 'Python', 'SQL', 'C', 'Kotlin'];
