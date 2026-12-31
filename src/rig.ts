@@ -1,12 +1,14 @@
 // Shared, non-React state between the page (scroll, buttons) and the 3D scene.
 export const rig = {
   goal: 0, // which stop the scroll position is asking for, fractional between stops
+  jump: false, // the page skipped to another section: glide there directly, not via the stops between
   seat: 0, // 1 = sitting at the monitor
   yaw: 0, // drag to look around
   wake: () => {}, // ask the renderer for a frame
   arrived: () => {}, // called once the camera reaches the monitor
 };
 
+export const GLIDE = 0.9; // seconds the camera takes on a jump
 export const STACKED = 900; // below this the scene sits above the text
 export const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

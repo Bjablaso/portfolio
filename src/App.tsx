@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ABOUT, EMAIL, INTRO, JOB, LANGUAGES, LINKS, PROJECTS, REBUILD, RESUME_URL, SCHOOL, TOOLS } from './content';
-import { calm, region, rig, STACKED } from './rig';
+import { calm, GLIDE, region, rig, STACKED } from './rig';
 import { SPOTS, STOPS } from './scene/stops';
 import { useClock } from './useClock';
 
@@ -13,8 +13,28 @@ const NAV = [
   ['education', 'Education'], ['build', 'How it’s built'], ['contact', 'Contact'],
 ];
 
-const go = (id: string) =>
-  document.getElementById(id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+// Skip straight to a section: fade the words out, move the page while they are hidden, fade them in.
+// Scrolling past everything in between would swing the camera through every stop on the way.
+let leaving = 0;
+const go = (id: string) => {
+  const root = document.documentElement;
+  clearTimeout(leaving);
+  const land = () => {
+    if (location.hash === `#${id}`) document.getElementById(id)?.scrollIntoView();
+    else location.hash = id;
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('leaving')));
+  };
+  if (calm()) return land();
+  root.classList.add('leaving');
+  leaving = window.setTimeout(land, 140);
+};
+
+const follow = (e: React.MouseEvent) => {
+  const link = (e.target as Element).closest('a[href^="#"]');
+  if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  go(link.getAttribute('href')!.slice(1));
+};
 
 const hex = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const smooth = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
@@ -49,6 +69,7 @@ export function App() {
   useEffect(() => {
     const sections = STOPS.map((s) => document.getElementById(s.id)!);
     const rooms = STOPS.map((s) => hex(s.room));
+    let landed = 0;
     const read = () => {
       const h = innerHeight;
       let f = 0;
@@ -56,6 +77,13 @@ export function App() {
       const i = Math.min(Math.floor(f), rooms.length - 2);
       const rgb = rooms[i].map((c, k) => Math.round(c + (rooms[i + 1][k] - c) * (f - i)));
       const root = document.documentElement;
+      // A whole stop in one scroll event is a jump (a link, or the back button), not scrolling.
+      if (Math.abs(f - rig.goal) > 0.9) {
+        rig.jump = true;
+        root.classList.add('glide');
+        clearTimeout(landed);
+        landed = window.setTimeout(() => root.classList.remove('glide'), GLIDE * 1000);
+      }
       root.style.setProperty('--room', `rgb(${rgb})`);
       root.style.setProperty('--away', String(Math.max(0, 1 - f * 4)));
       root.classList.toggle('night', f > rooms.length - 1.5);
@@ -134,7 +162,7 @@ export function App() {
 
       <div className="wall" aria-hidden="true" />
 
-      <div className="page" inert={seated}>
+      <div className="page" inert={seated} onClick={follow}>
         <header>
           <a className="strip me" href="#home">Brandon Jablasone <Clock /></a>
           <nav aria-label="Sections">
