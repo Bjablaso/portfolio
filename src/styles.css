@@ -2,7 +2,9 @@
 @font-face { font-family: 'Archivo Variable'; src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-italic.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Patrick Hand'; src: url('@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2') format('woff2'); font-display: swap; }
 
-:root { --ink: #15141a; --paper: #fff; --room: #f6cf5b; --away: 1; --gut: clamp(18px, 4.4vw, 72px); color-scheme: light; scroll-behavior: smooth; }
+:root { --ink: #15141a; --paper: #fff; --room: #f6cf5b; --away: 1; --gut: clamp(18px, 4.4vw, 72px); color-scheme: light; }
+@property --room { syntax: '<color>'; inherits: true; initial-value: #f6cf5b; }
+:root.glide { transition: --room 0.9s ease-in-out; }
 :root.night { --ink: #fff; --paper: #15141a; }
 :root.seated { overflow: hidden; }
 * { box-sizing: border-box; min-width: 0; }
@@ -41,6 +43,8 @@ h3 { font-size: 21px; font-weight: 750; line-height: 1.2; }
 .page { position: relative; z-index: 1; pointer-events: none; transition: opacity 0.35s; }
 .page a, .page button, .panel { pointer-events: auto; }
 .seated .page { opacity: 0; }
+main { transition: opacity 0.4s; }
+.leaving main { opacity: 0; transition-duration: 0.13s; }
 .page > header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 14px var(--gut); }
 .page nav { display: flex; gap: clamp(12px, 1.5vw, 24px); margin-left: auto; padding: 0 18px; background: #fff; color: #15141a; }
 .page nav a { font-size: 15px; font-weight: 550; text-decoration: none; padding: 12px 0; white-space: nowrap; }
@@ -227,4 +231,4 @@ figcaption { font-weight: 700; }
   .side, .side.two { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; } .side.two .info { order: 0; padding-left: 0; } .side .info { padding-bottom: 4px; } .side big { font-size: 24px; } .tower { width: 74px; justify-self: center; }
 }
 @media (max-width: 420px) { .strip time { display: none; } dl div { grid-template-columns: minmax(0, 1fr); gap: 0; } .menubar { gap: 8px; } .dock { gap: 5px; } .dock button { width: 44px; height: 44px; } .dock button.on::after { left: 20px; } }
-@media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }
