@@ -20,6 +20,7 @@ const go = (id: string) => {
   const root = document.documentElement;
   clearTimeout(leaving);
   const land = () => {
+    history.scrollRestoration = 'auto'; // main.tsx turns it off after a refresh; Back needs it
     if (location.hash === `#${id}`) document.getElementById(id)?.scrollIntoView();
     else location.hash = id;
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('leaving')));
